@@ -1,5 +1,7 @@
 # movepub (development version)
 
+* `write_eml()` now works without a Movebank study ID when `derived_paragraph = FALSE` and explains how to supply a missing ID otherwise (#145).
+
 # movepub 0.5.0
 
 ## Data Package

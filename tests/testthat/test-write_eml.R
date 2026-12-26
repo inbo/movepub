@@ -148,3 +148,25 @@ test_that("write_eml() can handle multiple `Issued` dates", {
 
   expect_identical(result$dataset$pubDate, "2013-07-03")
 })
+
+test_that("write_eml() only needs a study ID for the derived paragraph", {
+  skip_if_offline()
+  doi <- "10.5441/001/1.3hp3s250"
+  temp_dir <- withr::local_tempdir()
+
+  expect_error(
+    write_eml(doi, temp_dir),
+    class = "movepub_error_study_id_missing"
+  )
+  expect_false(file.exists(file.path(temp_dir, "eml.xml")))
+
+  result <- suppressMessages(
+    write_eml(doi, temp_dir, derived_paragraph = FALSE)
+  )
+  expect_identical(
+    result$dataset$alternateIdentifier,
+    paste0("https://doi.org/", doi)
+  )
+  expect_null(result$dataset$distribution)
+  expect_true(file.exists(file.path(temp_dir, "eml.xml")))
+})
