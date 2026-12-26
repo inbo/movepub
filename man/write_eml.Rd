@@ -21,7 +21,9 @@ write_eml(
 To be provided as a \code{\link[=person]{person()}}.}
 
 \item{study_id}{Identifier of the Movebank study from which the dataset was
-derived (e.g. \code{1605797471} for \href{https://www.movebank.org/cms/webapp?gwt_fragment=page=studies,path=study1605797471}{this study}).}
+derived (e.g. \code{1605797471} for \href{https://www.movebank.org/cms/webapp?gwt_fragment=page=studies,path=study1605797471}{this study}).
+Required when \code{derived_paragraph = TRUE} and the study ID is missing
+from the DataCite metadata.}
 
 \item{derived_paragraph}{If \code{TRUE}, a paragraph will be added to the
 abstract, indicating that data have been transformed using \code{\link[=write_dwc]{write_dwc()}}.}
@@ -64,7 +66,7 @@ study \href{https://www.movebank.org/cms/webapp?gwt_fragment=page=studies,path=s
 As a result, no new DOI will be created when publishing to GBIF.
 \item \strong{external link} and \strong{alternative identifier}: URL created from
 \code{study_id} or the first \verb{derived from} related identifier in the original
-dataset.
+dataset. The link is omitted if neither is available.
 }
 
 The following properties are not set:

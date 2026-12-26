@@ -15,6 +15,8 @@
 #' @param study_id Identifier of the Movebank study from which the dataset was
 #'   derived (e.g. `1605797471` for [this study](
 #'   https://www.movebank.org/cms/webapp?gwt_fragment=page=studies,path=study1605797471)).
+#'   Required when `derived_paragraph = TRUE` and the study ID is missing
+#'   from the DataCite metadata.
 #' @param derived_paragraph If `TRUE`, a paragraph will be added to the
 #'   abstract, indicating that data have been transformed using [write_dwc()].
 #' @returns `eml.xml` file written to disk.
@@ -45,7 +47,7 @@
 #'   As a result, no new DOI will be created when publishing to GBIF.
 #' - **external link** and **alternative identifier**: URL created from
 #'   `study_id` or the first `derived from` related identifier in the original
-#'   dataset.
+#'   dataset. The link is omitted if neither is available.
 #'
 #' The following properties are not set:
 #' - **type**
@@ -106,16 +108,24 @@ write_eml <- function(doi, directory, contact = NULL, study_id = NULL,
     # Provided as parameter
     study_url <- paste0(study_url_prefix, study_id)
     eml$dataset$alternateIdentifier[[2]] <- study_url # Set as second identifier
-  } else {
+  } else if (length(eml$dataset$alternateIdentifier) > 1L) {
     # Get from first "derived from" related identifier (2nd alternateIdentifier)
     study_url <- eml$dataset$alternateIdentifier[[2]]
-    study_id <- if (!is.null(study_url)) {
-      gsub(study_url_prefix, "", study_url, fixed = TRUE)
-    } else {
-      NA_character_
+    study_id <- gsub(study_url_prefix, "", study_url, fixed = TRUE)
+  } else {
+    study_url <- NULL
+    if (derived_paragraph) {
+      cli::cli_abort(
+        c(
+          "No Movebank study ID found in the DataCite metadata.",
+          "i" = "Provide {.arg study_id} or set {.code derived_paragraph = FALSE}."
+        ),
+        class = "movepub_error_study_id_missing"
+      )
     }
   }
-  if (!stringr::str_detect(study_id, "^\\d+$")) { # Works for non 32 bit integer
+  # Study IDs can exceed the 32-bit integer range.
+  if (!is.null(study_id) && !stringr::str_detect(study_id, "^\\d+$")) {
     cli::cli_abort(
       c(
         "{.arg study_id} must be an integer.",
